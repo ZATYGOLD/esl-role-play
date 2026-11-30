@@ -37,10 +37,10 @@ const SCENES = {
     zh: "在 7-ELEVEN",
     icon: "store",
     budget: 100,
-    // Each customer pays separately with their own gift card. `extra` adds the NT$1 bag.
+    // Each customer pays separately with their own gift card. `extra` adds the NT$2 bag.
     payers: [
       { id: "1", name: "Customer 1", zh: "顧客 1", blanks: ["A", "B"], extra: 0 },
-      { id: "2", name: "Customer 2", zh: "顧客 2", blanks: ["C", "D"], extra: 1 },
+      { id: "2", name: "Customer 2", zh: "顧客 2", blanks: ["C", "D"], extra: 2 },
       { id: "3", name: "Customer 3", zh: "顧客 3", blanks: ["E", "F"], extra: 0 },
     ],
     roles: [
