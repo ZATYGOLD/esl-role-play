@@ -3,8 +3,9 @@
  *   #/                        home: choose a group
  *   #/?g=2                    choose a scene
  *   #/qr                      class QR code for the projector
+ *   #/questions               movie questionnaire
  *   #/<scene>?g=2&A=..&B=..   choose words, then a role
- *   #/<scene>?..&role=c1      one student's lines (tab=all → whole scene, tab=q → questions)
+ *   #/<scene>?..&role=c1      one student's lines (tab=all → whole scene)
  */
 (() => {
   "use strict";
@@ -38,6 +39,7 @@
   const lineVoice = (scene, line) => Math.max(0, scene.roles.findIndex((r) => r.id === line.by[0]));
   const defaultChoices = (scene) =>
     Object.fromEntries(scene.blanks.filter((b) => b.default).map((b) => [b.key, b.default]));
+  const QUESTION_SCENE = Object.values(SCENES).find((s) => s.questions);
   const missingBlanks = (scene, choices) => scene.blanks.filter((b) => !(choices[b.key] || "").trim());
 
   function ideaFor(blank, value) {
@@ -110,17 +112,17 @@
     const role = sceneId && roleById(SCENES[sceneId], params.get("role")) ? params.get("role") : null;
     const g = Number(params.get("g"));
     return {
-      view: path === "qr" ? "qr" : sceneId ? "scene" : "home",
+      view: path === "qr" || path === "questions" ? path : sceneId ? "scene" : "home",
       group: Number.isInteger(g) && g >= 1 && g <= GROUP_COUNT ? g : null,
       sceneId,
       choices,
       role,
-      tab: ["all", "q"].includes(params.get("tab")) ? params.get("tab") : "mine",
+      tab: params.get("tab") === "all" ? "all" : "mine",
     };
   }
 
   function hashFor(s, { share = false } = {}) {
-    if (s.view === "qr") return "#/qr";
+    if (s.view === "qr" || s.view === "questions") return `#/${s.view}`;
     const params = new URLSearchParams();
     if (s.group) params.set("g", s.group);
     if (!s.sceneId) return s.group ? `#/?${params}` : "#/";
@@ -386,7 +388,17 @@
           .map((g) => `<button class="group" data-action="group" data-value="${g}"><span class="group-num">${g}</span><span class="group-name">Group ${g}</span><span class="zh">第 ${g} 組</span></button>`)
           .join("")}</div>
       </section>
+      ${QUESTION_SCENE ? `<button class="btn wide" data-action="questions">${ICON.movie} Movie questions <span class="zh">電影問題</span></button>` : ""}
       <button class="btn ghost wide" data-action="class-qr">${ICON.qr} QR code</button>`;
+  }
+
+  function questionsView() {
+    const saved = answers.load();
+    return `
+      <div class="bar">${backButton("groups", "Home", "首頁")}</div>
+      <header class="top">${titleBlock("Movie questions", "電影問題")}</header>
+      <p class="act">Answer, then read your answers to your group and teacher. <span class="zh">回答後，唸給組員和老師聽。</span></p>
+      <div class="questions">${QUESTION_SCENE.questions.map((q, i) => questionCard(q, i, saved[i] || "")).join("")}</div>`;
   }
 
   function sceneListView() {
@@ -431,9 +443,9 @@
       </section>`;
   }
 
-  /** Questionnaire answers: kept on this phone only (per scene, group and role), so a refresh keeps them. */
+  /** Questionnaire answers: kept on this phone only, so a refresh keeps them. */
   const answers = {
-    key: () => `rp-answers:${state.sceneId}:g${state.group || 0}:${state.role}`,
+    key: () => "rp-answers:movie-questions",
     load() {
       try {
         return JSON.parse(localStorage.getItem(this.key())) || [];
@@ -452,9 +464,9 @@
     },
   };
 
-  /** Puts the group's movie into a question: highlighted, or "the movie" if none was chosen. */
+  /** Puts the movie into a question: highlighted, or "the movie" if none is set. */
   function movieFill(text, lang) {
-    const movie = (state.choices.A || "").trim();
+    const movie = (QUESTION_SCENE ? defaultChoices(QUESTION_SCENE).A || "" : "").trim();
     const shown = movie ? (lang === "zh" ? `《${esc(movie)}》` : esc(movie)) : lang === "zh" ? "這部電影" : "the movie";
     return esc(text).replace("{A}", movie ? `<span class="fill">${shown}</span>` : shown);
   }
@@ -483,14 +495,10 @@
 
   function roleView(scene) {
     const role = roleById(scene, state.role);
-    const tab = state.tab === "q" && !scene.questions ? "mine" : state.tab;
-    const saved = answers.load();
+    const tab = state.tab;
     const body =
       tab === "mine"
         ? `<div class="chat">${scene.lines.map((l, i) => (l.by.includes(role.id) ? myLineCard(scene, l, i) : "")).join("")}</div>`
-        : tab === "q"
-        ? `<p class="act">Answer, then read your answers to your group and teacher. <span class="zh">回答後，唸給組員和老師聽。</span></p>
-           <div class="questions">${scene.questions.map((q, i) => questionCard(q, i, saved[i] || "")).join("")}</div>`
         : `<div class="tools">
            <button class="btn" data-action="play-all"><span class="ico">${ICON.play}</span><span class="label">Play scene <span class="zh">播放</span></span></button>
            <button class="btn ghost timer" data-action="timer"><span class="time">0:00</span>&nbsp;/ ${clock(TARGET_SECONDS)}</button>
@@ -502,7 +510,6 @@
       <div class="tabs" role="tablist">
         ${tabButton("mine", "My lines", "我的台詞", tab)}
         ${tabButton("all", "Whole scene", "整個劇本", tab)}
-        ${scene.questions ? tabButton("q", "Questions", "問題", tab) : ""}
       </div>
       ${body}
 `;
@@ -514,6 +521,7 @@
     modalRoot.innerHTML = "";
     const scene = state.sceneId && SCENES[state.sceneId];
     if (state.view === "qr") app.innerHTML = classQrView();
+    else if (state.view === "questions") app.innerHTML = questionsView();
     else if (!scene) app.innerHTML = state.group ? sceneListView() : homeView();
     else app.innerHTML = state.role ? roleView(scene) : setupView(scene);
     document.title = scene ? `${scene.title} · Role-Play Practice` : "Role-Play Practice";
@@ -552,6 +560,7 @@
       commit({ view: "scene", sceneId: el.dataset.value, choices: defaultChoices(SCENES[el.dataset.value]), role: null, tab: "mine" }, { push: true });
     },
     "class-qr": () => commit({ view: "qr", group: null, sceneId: null }, { push: true }),
+    questions: () => commit({ view: "questions", group: null, sceneId: null, role: null }, { push: true }),
     roles: () => commit({ role: null, tab: "mine" }, { push: true }),
     edit: () => {
       ui.editing = true;
@@ -607,11 +616,10 @@
     },
     timer: (el) => timer.toggle(el),
     "say-answer": (el) => {
-      const scene = SCENES[state.sceneId];
       const index = Number(el.dataset.q);
       const typed = app.querySelector(`.answer[data-q="${index}"]`).value;
       if (el.classList.contains("playing")) return player.stop();
-      player.play([{ text: answerSentence(scene.questions[index], typed), voice: roleIndex(scene, state.role), el }]);
+      player.play([{ text: answerSentence(QUESTION_SCENE.questions[index], typed), voice: 0, el }]);
     },
   };
 

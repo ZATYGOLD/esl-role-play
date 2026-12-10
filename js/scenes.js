@@ -2,7 +2,7 @@
  * Scene data. Each scene has 5 roles, the blanks a group fills in, and the lines in order.
  *
  * A line's `who` replaces the joined speaker names (e.g. "All customers").
- * Optional `questions`: { en, zh, starter, end, hint? } shown in a Questions tab; {A} is the movie.
+ * Optional `questions`: { en, zh, starter, end, hint? } shown on the Movie questions page; {A} is the movie.
  *
  * Placeholders in a line:
  *   {A}        the group's choice for blank A
