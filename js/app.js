@@ -36,6 +36,8 @@
   const speakers = (scene, line) => line.who || line.by.map((id) => roleById(scene, id).name).join(" & ");
   const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   const lineVoice = (scene, line) => Math.max(0, scene.roles.findIndex((r) => r.id === line.by[0]));
+  const defaultChoices = (scene) =>
+    Object.fromEntries(scene.blanks.filter((b) => b.default).map((b) => [b.key, b.default]));
   const missingBlanks = (scene, choices) => scene.blanks.filter((b) => !(choices[b.key] || "").trim());
 
   function ideaFor(blank, value) {
@@ -98,7 +100,7 @@
     const [path = "", query = ""] = location.hash.replace(/^#\/?/, "").split("?");
     const params = new URLSearchParams(query);
     const sceneId = SCENES[path] ? path : null;
-    const choices = {};
+    const choices = sceneId ? defaultChoices(SCENES[sceneId]) : {};
     if (sceneId) {
       SCENES[sceneId].blanks.forEach((b) => {
         const v = params.get(b.key);
@@ -547,7 +549,7 @@
     group: (el) => commit({ view: "home", group: Number(el.dataset.value) }, { push: true }),
     scene: (el) => {
       ui.editing = null;
-      commit({ view: "scene", sceneId: el.dataset.value, choices: {}, role: null, tab: "mine" }, { push: true });
+      commit({ view: "scene", sceneId: el.dataset.value, choices: defaultChoices(SCENES[el.dataset.value]), role: null, tab: "mine" }, { push: true });
     },
     "class-qr": () => commit({ view: "qr", group: null, sceneId: null }, { push: true }),
     roles: () => commit({ role: null, tab: "mine" }, { push: true }),

@@ -10,7 +10,7 @@
  *   {TOTAL1}   payer 1's total: their chosen ideas' prices + extra (scenes with a budget)
  *   {LEFT1}    budget minus TOTAL1
  *
- * Ideas: { en, zh, price?, ...details }. A blank marked `fixed` must be picked from its ideas
+ * Ideas: { en, zh, price?, ...details }. A blank's `default` is pre-selected. A blank marked `fixed` must be picked from its ideas
  * (used for priced items so totals stay accurate). Otherwise groups may type their own; a typed choice
  * shows in English in the 中文 hint too.
  *
@@ -90,10 +90,10 @@ const SCENES = {
       { id: "c3", name: "Customer 3", zh: "顧客 3" },
     ],
     blanks: [
-      { key: "A", label: "A movie", zh: "電影", ideas: [] },
+      { key: "A", label: "Movie", zh: "電影", fixed: true, default: "Focker In-Law", ideas: [{ en: "Focker In-Law", zh: "Focker In-Law" }] },
       {
         key: "B", label: "How it looks", zh: "看起來",
-        ideas: [{ en: "funny", zh: "好笑" }, { en: "exciting", zh: "刺激" }, { en: "scary", zh: "恐怖" }, { en: "cool", zh: "酷" }],
+        ideas: [{ en: "funny", zh: "好笑" }, { en: "exciting", zh: "刺激" }, { en: "great", zh: "棒" }, { en: "cool", zh: "酷" }],
       },
       {
         key: "C", label: "Show time", zh: "場次",
