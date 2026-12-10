@@ -484,18 +484,47 @@
     return /[.!?]$/.test(text) ? text : `${text}.`;
   }
 
+  /** For each choice group, the option already in the answer (longest match), or undefined. */
+  function pickedChoices(question, answer) {
+    const text = answer.toLowerCase();
+    return (question.choices || []).map((group) =>
+      group.map(([en]) => en).filter((en) => text.includes(en.toLowerCase())).sort((a, b) => b.length - a.length)[0]
+    );
+  }
+
+  function choiceChips(question, index, answer) {
+    const picked = pickedChoices(question, answer);
+    return (question.choices || [])
+      .map(
+        (group, g) => `<div class="chips" data-q="${index}">${group
+          .map(([en, zh]) => {
+            const on = picked[g] === en;
+            return `<button class="chip${on ? " on" : ""}" data-action="q-pick" data-q="${index}" data-g="${g}" data-value="${esc(en)}" aria-pressed="${on}"><span class="chip-en">${esc(en)}</span>${zh !== en ? `<span class="zh">${esc(zh)}</span>` : ""}</button>`;
+          })
+          .join("")}</div>`
+      )
+      .join("");
+  }
+
   function questionCard(question, index, answer) {
     return `
-      <article class="q-card">
+      <article class="q-card" data-q="${index}">
         <div class="q-head"><span class="step">${index + 1}</span><div><div class="en">${movieFill(question.en, "en")}</div><div class="zh">${movieFill(question.zh, "zh")}</div></div></div>
         <div class="q-answer">
           <span class="starter">${movieFill(question.starter, "en")}</span>
-          <textarea class="answer" data-q="${index}" rows="2" maxlength="140" placeholder="Type here 在這裡輸入">${esc(answer)}</textarea>
+          <textarea class="answer" data-q="${index}" rows="2" maxlength="140" placeholder="Tap a choice or type 點選或輸入">${esc(answer)}</textarea>
           ${question.end ? `<span class="starter">${esc(question.end)}</span>` : ""}
         </div>
-        ${question.hint ? `<p class="hint">Ideas: ${esc(question.hint)}</p>` : ""}
+        <div class="q-choices">${choiceChips(question, index, answer)}</div>
         <button class="btn ghost" data-action="say-answer" data-q="${index}">${ICON.speak} Listen <span class="zh">聽</span></button>
       </article>`;
+  }
+
+  /** Re-draws one card's choice chips to match its answer box. */
+  function refreshChoices(index) {
+    const box = app.querySelector(`.q-card[data-q="${index}"] .q-choices`);
+    const answer = app.querySelector(`.answer[data-q="${index}"]`).value;
+    if (box) box.innerHTML = choiceChips(QUESTION_SCENE.questions[index], index, answer);
   }
 
   const tabButton = (id, en, zh, current) =>
@@ -624,6 +653,16 @@
       player.play(items, reset);
     },
     timer: (el) => timer.toggle(el),
+    "q-pick": (el) => {
+      const index = Number(el.dataset.q);
+      const question = QUESTION_SCENE.questions[index];
+      const field = app.querySelector(`.answer[data-q="${index}"]`);
+      const picked = pickedChoices(question, field.value);
+      picked[Number(el.dataset.g)] = el.dataset.value;
+      field.value = picked.filter(Boolean).join(" ");
+      answers.save(index, field.value);
+      refreshChoices(index);
+    },
     "say-answer": (el) => {
       const index = Number(el.dataset.q);
       const typed = app.querySelector(`.answer[data-q="${index}"]`).value;
@@ -638,7 +677,10 @@
   });
 
   app.addEventListener("input", (e) => {
-    if (e.target.matches(".answer")) return answers.save(Number(e.target.dataset.q), e.target.value);
+    if (e.target.matches(".answer")) {
+      answers.save(Number(e.target.dataset.q), e.target.value);
+      return refreshChoices(Number(e.target.dataset.q));
+    }
     if (!e.target.matches(".other")) return;
     const key = e.target.dataset.key;
     commit({ choices: { ...state.choices, [key]: e.target.value } }, { rerender: false });

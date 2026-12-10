@@ -2,7 +2,7 @@
  * Scene data. Each scene has 5 roles, the blanks a group fills in, and the lines in order.
  *
  * A line's `who` replaces the joined speaker names (e.g. "All customers").
- * Optional `questions`: { en, zh, starter, end, hint? } shown on the Movie questions page; {A} is the movie.
+ * Optional `questions`: { en, zh, starter, end, choices? } shown on the Questionnaire page; {A} is the movie.
  *
  * Placeholders in a line:
  *   {A}        the group's choice for blank A
@@ -125,10 +125,23 @@ const SCENES = {
       },
     ],
     // Asked after watching the movie. Each student answers on their own phone, then reads the full sentences aloud.
+    // `choices`: groups of [English, 中文] options; tapping one fills that part of the answer. Students can also type.
     questions: [
-      { en: "What did you think of {A}?", zh: "你覺得{A}怎麼樣？", starter: "{A} was", end: "", hint: "funny / exciting / boring / sad / great" },
-      { en: "Who was your favorite character? Why?", zh: "你最喜歡哪個角色？為什麼？", starter: "My favorite character was", end: "", hint: "Greg / Pam / Jack / Henry … because …" },
-      { en: "What was your favorite part?", zh: "你最喜歡哪一段？", starter: "My favorite part was when", end: "" },
+      {
+        en: "What did you think of {A}?", zh: "你覺得{A}怎麼樣？", starter: "{A} was", end: "",
+        choices: [[["funny", "好笑"], ["exciting", "刺激"], ["great", "很棒"], ["OK", "還好"], ["boring", "無聊"], ["sad", "難過"]]],
+      },
+      {
+        en: "Who was your favorite character? Why?", zh: "你最喜歡哪個角色？為什麼？", starter: "My favorite character was", end: "",
+        choices: [
+          [["Greg", "Greg"], ["Pam", "Pam"], ["Jack", "Jack"], ["Henry", "Henry"]],
+          [["because he is funny", "因為他很好笑"], ["because she is funny", "因為她很好笑"], ["because he is kind", "因為他很善良"], ["because she is kind", "因為她很善良"], ["because he is cool", "因為他很酷"]],
+        ],
+      },
+      {
+        en: "What was your favorite part?", zh: "你最喜歡哪一段？", starter: "My favorite part was", end: "",
+        choices: [[["the beginning", "開頭"], ["the ending", "結尾"], ["when Greg was nervous", "Greg 很緊張的時候"], ["when Jack got angry", "Jack 生氣的時候"], ["when everyone laughed", "大家都笑的時候"]]],
+      },
     ],
     lines: [
       { by: ["c1"], act: ["Look at the movie posters.", "看電影海報。"], en: "What do you want to watch?", zh: "你們想看什麼？" },

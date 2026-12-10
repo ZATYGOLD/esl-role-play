@@ -188,6 +188,8 @@ svg { flex: none; }
 .answer:focus { border-color: var(--marker); outline: none; }
 .answer::placeholder { color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.95rem; }
+.q-choices { display: grid; gap: 8px; }
+.q-choices .chip { min-height: 44px; padding: 6px 12px; }
 .q-card .btn { justify-self: start; min-height: 48px; }
 
 /* ---------- QR */
