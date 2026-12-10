@@ -124,11 +124,11 @@ const SCENES = {
         ideas: [{ en: "180", zh: "180" }, { en: "210", zh: "210" }, { en: "240", zh: "240" }],
       },
     ],
-    // Each student answers on their own phone, then reads the full sentences aloud.
+    // Asked after watching the movie. Each student answers on their own phone, then reads the full sentences aloud.
     questions: [
-      { en: "Why do you want to see {A}?", zh: "你為什麼想看{A}？", starter: "I want to see {A} because", end: "" },
-      { en: "What kind of movie is it?", zh: "這是什麼類型的電影？", starter: "It is a", end: "movie.", hint: "funny / scary / sad / cartoon / love" },
-      { en: "Who do you want to watch it with?", zh: "你想和誰一起看？", starter: "I want to watch it with", end: "", hint: "my friends / my family / my classmates" },
+      { en: "What did you think of {A}?", zh: "你覺得{A}怎麼樣？", starter: "{A} was", end: "", hint: "funny / exciting / boring / sad / great" },
+      { en: "Who was your favorite character? Why?", zh: "你最喜歡哪個角色？為什麼？", starter: "My favorite character was", end: "", hint: "Greg / Pam / Jack / Henry … because …" },
+      { en: "What was your favorite part?", zh: "你最喜歡哪一段？", starter: "My favorite part was when", end: "" },
     ],
     lines: [
       { by: ["c1"], act: ["Look at the movie posters.", "看電影海報。"], en: "What do you want to watch?", zh: "你們想看什麼？" },

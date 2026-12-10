@@ -405,7 +405,7 @@
     return `
       <div class="bar">${backButton("home", "Home", "首頁")}</div>
       <header class="top">${titleBlock("Questionnaire", "問卷")}</header>
-      <p class="act">Answer, then read your answers to your group and teacher. <span class="zh">回答後，唸給組員和老師聽。</span></p>
+      <p class="act">After the movie: answer, then read your answers to your group and teacher. <span class="zh">看完電影後回答，再唸給組員和老師聽。</span></p>
       <div class="questions">${QUESTION_SCENE.questions.map((q, i) => questionCard(q, i, saved[i] || "")).join("")}</div>`;
   }
 
@@ -453,7 +453,7 @@
 
   /** Questionnaire answers: kept on this phone only, so a refresh keeps them. */
   const answers = {
-    key: () => "rp-answers:movie-questions",
+    key: () => "rp-answers:after-movie",
     load() {
       try {
         return JSON.parse(localStorage.getItem(this.key())) || [];
