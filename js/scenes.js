@@ -2,6 +2,7 @@
  * Scene data. Each scene has 5 roles, the blanks a group fills in, and the lines in order.
  *
  * A line's `who` replaces the joined speaker names (e.g. "All customers").
+ * Optional `questions`: { en, zh, starter, end, hint? } shown in a Questions tab; {A} is the movie.
  *
  * Placeholders in a line:
  *   {A}        the group's choice for blank A
@@ -122,6 +123,12 @@ const SCENES = {
         key: "I", label: "Snack price", zh: "點心價錢", number: true,
         ideas: [{ en: "180", zh: "180" }, { en: "210", zh: "210" }, { en: "240", zh: "240" }],
       },
+    ],
+    // Each student answers on their own phone, then reads the full sentences aloud.
+    questions: [
+      { en: "Why do you want to see {A}?", zh: "你為什麼想看{A}？", starter: "I want to see {A} because", end: "" },
+      { en: "What kind of movie is it?", zh: "這是什麼類型的電影？", starter: "It is a", end: "movie.", hint: "funny / scary / sad / cartoon / love" },
+      { en: "Who do you want to watch it with?", zh: "你想和誰一起看？", starter: "I want to watch it with", end: "", hint: "my friends / my family / my classmates" },
     ],
     lines: [
       { by: ["c1"], act: ["Look at the movie posters.", "看電影海報。"], en: "What do you want to watch?", zh: "你們想看什麼？" },

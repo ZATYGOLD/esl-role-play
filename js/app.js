@@ -4,7 +4,7 @@
  *   #/?g=2                    choose a scene
  *   #/qr                      class QR code for the projector
  *   #/<scene>?g=2&A=..&B=..   choose words, then a role
- *   #/<scene>?..&role=c1      one student's lines (tab=all → whole scene)
+ *   #/<scene>?..&role=c1      one student's lines (tab=all → whole scene, tab=q → questions)
  */
 (() => {
   "use strict";
@@ -113,7 +113,7 @@
       sceneId,
       choices,
       role,
-      tab: params.get("tab") === "all" ? "all" : "mine",
+      tab: ["all", "q"].includes(params.get("tab")) ? params.get("tab") : "mine",
     };
   }
 
@@ -128,7 +128,7 @@
     });
     if (!share && s.role) {
       params.set("role", s.role);
-      if (s.tab === "all") params.set("tab", "all");
+      if (s.tab !== "mine") params.set("tab", s.tab);
     }
     const q = params.toString();
     return `#/${s.sceneId}${q ? `?${q}` : ""}`;
@@ -429,12 +429,67 @@
       </section>`;
   }
 
+  /** Questionnaire answers: kept on this phone only (per scene, group and role), so a refresh keeps them. */
+  const answers = {
+    key: () => `rp-answers:${state.sceneId}:g${state.group || 0}:${state.role}`,
+    load() {
+      try {
+        return JSON.parse(localStorage.getItem(this.key())) || [];
+      } catch {
+        return [];
+      }
+    },
+    save(index, value) {
+      const list = this.load();
+      list[index] = value;
+      try {
+        localStorage.setItem(this.key(), JSON.stringify(list));
+      } catch {
+        /* storage unavailable: the answer still shows until the page reloads */
+      }
+    },
+  };
+
+  /** Puts the group's movie into a question: highlighted, or "the movie" if none was chosen. */
+  function movieFill(text, lang) {
+    const movie = (state.choices.A || "").trim();
+    const shown = movie ? (lang === "zh" ? `《${esc(movie)}》` : esc(movie)) : lang === "zh" ? "這部電影" : "the movie";
+    return esc(text).replace("{A}", movie ? `<span class="fill">${shown}</span>` : shown);
+  }
+
+  function answerSentence(question, answer) {
+    const text = [movieFill(question.starter, "en"), answer.trim(), question.end].filter(Boolean).join(" ").replace(/<[^>]+>/g, "");
+    return /[.!?]$/.test(text) ? text : `${text}.`;
+  }
+
+  function questionCard(question, index, answer) {
+    return `
+      <article class="q-card">
+        <div class="q-head"><span class="step">${index + 1}</span><div><div class="en">${movieFill(question.en, "en")}</div><div class="zh">${movieFill(question.zh, "zh")}</div></div></div>
+        <div class="q-answer">
+          <span class="starter">${movieFill(question.starter, "en")}</span>
+          <textarea class="answer" data-q="${index}" rows="2" maxlength="140" placeholder="Type here 在這裡輸入">${esc(answer)}</textarea>
+          ${question.end ? `<span class="starter">${esc(question.end)}</span>` : ""}
+        </div>
+        ${question.hint ? `<p class="hint">Ideas: ${esc(question.hint)}</p>` : ""}
+        <button class="btn ghost" data-action="say-answer" data-q="${index}">${ICON.speak} Listen <span class="zh">聽</span></button>
+      </article>`;
+  }
+
+  const tabButton = (id, en, zh, current) =>
+    `<button class="tab${id === current ? " on" : ""}" role="tab" aria-selected="${id === current}" data-action="tab" data-tab="${id}">${en} <span class="zh">${zh}</span></button>`;
+
   function roleView(scene) {
     const role = roleById(scene, state.role);
-    const mine = state.tab === "mine";
-    const body = mine
-      ? `<div class="chat">${scene.lines.map((l, i) => (l.by.includes(role.id) ? myLineCard(scene, l, i) : "")).join("")}</div>`
-      : `<div class="tools">
+    const tab = state.tab === "q" && !scene.questions ? "mine" : state.tab;
+    const saved = answers.load();
+    const body =
+      tab === "mine"
+        ? `<div class="chat">${scene.lines.map((l, i) => (l.by.includes(role.id) ? myLineCard(scene, l, i) : "")).join("")}</div>`
+        : tab === "q"
+        ? `<p class="act">Answer, then read your answers to your group and teacher. <span class="zh">回答後，唸給組員和老師聽。</span></p>
+           <div class="questions">${scene.questions.map((q, i) => questionCard(q, i, saved[i] || "")).join("")}</div>`
+        : `<div class="tools">
            <button class="btn" data-action="play-all"><span class="ico">${ICON.play}</span><span class="label">Play scene <span class="zh">播放</span></span></button>
            <button class="btn ghost timer" data-action="timer"><span class="time">0:00</span>&nbsp;/ ${clock(TARGET_SECONDS)}</button>
          </div>
@@ -443,8 +498,9 @@
       <div class="bar">${backButton("roles", "Roles", "角色")}<span class="badges">${groupBadge({ compact: true })}<span class="badge role" style="${roleColor(roleIndex(scene, role.id))}">${esc(role.name)}</span></span></div>
       <header class="top">${titleBlock(scene.title, scene.zh)}</header>
       <div class="tabs" role="tablist">
-        <button class="tab${mine ? " on" : ""}" role="tab" aria-selected="${mine}" data-action="tab" data-tab="mine">My lines <span class="zh">我的台詞</span></button>
-        <button class="tab${mine ? "" : " on"}" role="tab" aria-selected="${!mine}" data-action="tab" data-tab="all">Whole scene <span class="zh">整個劇本</span></button>
+        ${tabButton("mine", "My lines", "我的台詞", tab)}
+        ${tabButton("all", "Whole scene", "整個劇本", tab)}
+        ${scene.questions ? tabButton("q", "Questions", "問題", tab) : ""}
       </div>
       ${body}
 `;
@@ -548,6 +604,13 @@
       player.play(items, reset);
     },
     timer: (el) => timer.toggle(el),
+    "say-answer": (el) => {
+      const scene = SCENES[state.sceneId];
+      const index = Number(el.dataset.q);
+      const typed = app.querySelector(`.answer[data-q="${index}"]`).value;
+      if (el.classList.contains("playing")) return player.stop();
+      player.play([{ text: answerSentence(scene.questions[index], typed), voice: roleIndex(scene, state.role), el }]);
+    },
   };
 
   app.addEventListener("click", (e) => {
@@ -556,6 +619,7 @@
   });
 
   app.addEventListener("input", (e) => {
+    if (e.target.matches(".answer")) return answers.save(Number(e.target.dataset.q), e.target.value);
     if (!e.target.matches(".other")) return;
     const key = e.target.dataset.key;
     commit({ choices: { ...state.choices, [key]: e.target.value } }, { rerender: false });

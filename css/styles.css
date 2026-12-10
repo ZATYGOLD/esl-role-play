@@ -134,7 +134,7 @@ svg { flex: none; }
 .pick-name { font-weight: 900; font-size: 1.2rem; }
 
 /* ---------- Lines as a chat */
-.tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 2px solid var(--line); border-radius: 16px; }
+.tabs { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; padding: 4px; border: 2px solid var(--line); border-radius: 16px; }
 .tab { min-height: 48px; padding: 4px 6px; border: 0; border-radius: 12px; background: transparent; line-height: 1.15; color: var(--muted); display: grid; place-content: center; }
 .tab.on { background: var(--primary); color: var(--on-color); }
 .tab.on .zh { color: var(--on-color); opacity: 0.75; }
@@ -171,6 +171,19 @@ svg { flex: none; }
 .timer .time { font-variant-numeric: tabular-nums; }
 .timer.running { color: var(--primary); }
 .timer.over { color: var(--marker); }
+
+/* ---------- Questions */
+.questions { display: grid; gap: 14px; }
+.q-card { display: grid; gap: 12px; padding: 16px; background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: var(--radius); }
+.q-head { display: flex; gap: 10px; align-items: flex-start; }
+.q-head .step { flex: none; background: var(--primary); color: var(--on-color); }
+.q-answer { display: grid; gap: 6px; }
+.starter { font-size: 1.15rem; font-weight: 800; }
+.answer { width: 100%; min-height: 64px; padding: 10px 14px; background: var(--bg); border: 2px solid var(--line); border-radius: 14px; color: var(--ink); font: inherit; font-size: 1.15rem; resize: vertical; }
+.answer:focus { border-color: var(--marker); outline: none; }
+.answer::placeholder { color: var(--muted); }
+.hint { color: var(--muted); font-size: 0.95rem; }
+.q-card .btn { justify-self: start; min-height: 48px; }
 
 /* ---------- QR */
 .qr { width: min(80vw, 340px); height: auto; display: block; border-radius: 16px; }
