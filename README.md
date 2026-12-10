@@ -4,11 +4,11 @@ Phone-friendly ESL role-play scripts (A1–A2) for groups of 5: **At 7-Eleven** 
 
 ## How students use it
 
-1. Project the class QR code (home page → **QR code**). Students scan it.
-2. Each student taps their **group** (1–4), then the **scene**.
+1. Project the class QR code (home page → **QR code**). Students scan it. The home page has three buttons: **Role-Play**, **Questionnaire** and **QR code**.
+2. Each student taps **Role-Play**, their **group** (1–4), then the **scene**.
 3. One student per group chooses the words (or taps **Random**) and taps **Share**; teammates scan that QR code so the whole group has the same words.
 4. Everyone taps their **role**. **My lines** shows each line with its cue; **Whole scene** has *Play scene* and a 1-minute timer.
-5. **Movie questions** (home page, under the groups): 3 questions about Focker In-Law. Students type the end of each sentence, tap Listen to check it, then read their answers to the group and teacher.
+5. **Questionnaire** (home page): 3 questions about Focker In-Law. Students type the end of each sentence, tap Listen to check it, then read their answers to the group and teacher.
 
 ## Put it on GitHub Pages
 

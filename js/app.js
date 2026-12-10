@@ -1,9 +1,10 @@
 /*
  * Role-play practice app. Routes (all in the URL hash, so a link or QR code restores the same view):
- *   #/                        home: choose a group
+ *   #/                        home: Role-Play, Questionnaire, QR code
+ *   #/groups                  choose a group
  *   #/?g=2                    choose a scene
  *   #/qr                      class QR code for the projector
- *   #/questions               movie questionnaire
+ *   #/questions               questionnaire
  *   #/<scene>?g=2&A=..&B=..   choose words, then a role
  *   #/<scene>?..&role=c1      one student's lines (tab=all → whole scene)
  */
@@ -23,6 +24,7 @@
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
     stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3zm2 2v14h10V8h-3V5H7zm2 6h6v2H9v-2zm0 4h6v2H9v-2z"/></svg>',
     qr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2z"/></svg>',
     store: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26h48v30H8z" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M6 14h52l-3 12H9z" fill="#E8871E" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M14 34h14v22H14z" fill="#E3F1E9" stroke="currentColor" stroke-width="3"/><path d="M34 34h16v10H34z" fill="#FDF0DF" stroke="currentColor" stroke-width="3"/></svg>',
     movie: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 24h48v30H8z" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="m8 12 46-6 2 12-46 6z" fill="#1F4E5F" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m18 10.7 4 11.3M30 9.2l4 11.2M42 7.6l4 11.3" stroke="#fff" stroke-width="3"/><path d="m27 32 14 7-14 7z" fill="#E8871E"/></svg>',
@@ -112,7 +114,7 @@
     const role = sceneId && roleById(SCENES[sceneId], params.get("role")) ? params.get("role") : null;
     const g = Number(params.get("g"));
     return {
-      view: path === "qr" || path === "questions" ? path : sceneId ? "scene" : "home",
+      view: ["qr", "questions", "groups"].includes(path) ? path : sceneId ? "scene" : "home",
       group: Number.isInteger(g) && g >= 1 && g <= GROUP_COUNT ? g : null,
       sceneId,
       choices,
@@ -122,7 +124,7 @@
   }
 
   function hashFor(s, { share = false } = {}) {
-    if (s.view === "qr" || s.view === "questions") return `#/${s.view}`;
+    if (["qr", "questions", "groups"].includes(s.view)) return `#/${s.view}`;
     const params = new URLSearchParams();
     if (s.group) params.set("g", s.group);
     if (!s.sceneId) return s.group ? `#/?${params}` : "#/";
@@ -376,27 +378,33 @@
   // ---------- Views
 
   function homeView() {
-    const groups = Array.from({ length: GROUP_COUNT }, (_, i) => i + 1);
     return `
       <header class="hero">
         <div class="hero-icons"><span>${ICON.store}</span><span>${ICON.movie}</span></div>
         ${titleBlock("Role-Play Practice", "角色扮演練習")}
       </header>
-      <section class="panel">
-        <h2>Your group <span class="zh">你的組別</span></h2>
-        <div class="groups">${groups
-          .map((g) => `<button class="group" data-action="group" data-value="${g}"><span class="group-num">${g}</span><span class="group-name">Group ${g}</span><span class="zh">第 ${g} 組</span></button>`)
-          .join("")}</div>
-      </section>
-      ${QUESTION_SCENE ? `<button class="btn wide" data-action="questions">${ICON.movie} Movie questions <span class="zh">電影問題</span></button>` : ""}
-      <button class="btn ghost wide" data-action="class-qr">${ICON.qr} QR code</button>`;
+      <div class="home-menu">
+        <button class="btn big" data-action="groups">${ICON.play} Role-Play <span class="zh">角色扮演</span></button>
+        ${QUESTION_SCENE ? `<button class="btn big alt" data-action="questions">${ICON.edit} Questionnaire <span class="zh">問卷</span></button>` : ""}
+        <button class="btn big ghost" data-action="class-qr">${ICON.qr} QR code</button>
+      </div>`;
+  }
+
+  function groupsView() {
+    const groups = Array.from({ length: GROUP_COUNT }, (_, i) => i + 1);
+    return `
+      <div class="bar">${backButton("home", "Home", "首頁")}</div>
+      <header class="top">${titleBlock("Your group", "你的組別")}</header>
+      <div class="groups">${groups
+        .map((g) => `<button class="group" data-action="group" data-value="${g}"><span class="group-num">${g}</span><span class="group-name">Group ${g}</span><span class="zh">第 ${g} 組</span></button>`)
+        .join("")}</div>`;
   }
 
   function questionsView() {
     const saved = answers.load();
     return `
-      <div class="bar">${backButton("groups", "Home", "首頁")}</div>
-      <header class="top">${titleBlock("Movie questions", "電影問題")}</header>
+      <div class="bar">${backButton("home", "Home", "首頁")}</div>
+      <header class="top">${titleBlock("Questionnaire", "問卷")}</header>
       <p class="act">Answer, then read your answers to your group and teacher. <span class="zh">回答後，唸給組員和老師聽。</span></p>
       <div class="questions">${QUESTION_SCENE.questions.map((q, i) => questionCard(q, i, saved[i] || "")).join("")}</div>`;
   }
@@ -522,6 +530,7 @@
     const scene = state.sceneId && SCENES[state.sceneId];
     if (state.view === "qr") app.innerHTML = classQrView();
     else if (state.view === "questions") app.innerHTML = questionsView();
+    else if (state.view === "groups") app.innerHTML = groupsView();
     else if (!scene) app.innerHTML = state.group ? sceneListView() : homeView();
     else app.innerHTML = state.role ? roleView(scene) : setupView(scene);
     document.title = scene ? `${scene.title} · Role-Play Practice` : "Role-Play Practice";
@@ -552,7 +561,7 @@
 
   const actions = {
     home: () => commit({ view: "home", group: null, sceneId: null, choices: {}, role: null }, { push: true }),
-    groups: () => commit({ view: "home", group: null, sceneId: null, choices: {}, role: null }, { push: true }),
+    groups: () => commit({ view: "groups", group: null, sceneId: null, choices: {}, role: null }, { push: true }),
     scenes: () => commit({ view: "home", sceneId: null, choices: {}, role: null }, { push: true }),
     group: (el) => commit({ view: "home", group: Number(el.dataset.value) }, { push: true }),
     scene: (el) => {

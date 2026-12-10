@@ -60,6 +60,11 @@ svg { flex: none; }
 .btn.ghost { background: var(--card); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 5px 0 var(--line); }
 .btn.ghost:active { box-shadow: 0 1px 0 var(--line); }
 .btn.wide { width: 100%; }
+.home-menu { display: grid; gap: 16px; padding-top: 6px; }
+.btn.big { width: 100%; min-height: 76px; justify-content: flex-start; gap: 14px; padding: 14px 22px; border-radius: var(--radius); font-size: 1.45rem; }
+.btn.big svg { width: 32px; height: 32px; }
+.btn.alt { background: var(--r1); box-shadow: 0 5px 0 #1F7DB5; }
+.btn.alt:active { box-shadow: 0 1px 0 #1F7DB5; }
 .btn.on { background: var(--movie); color: #fff; box-shadow: 0 5px 0 #9E2C3C; }
 
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
